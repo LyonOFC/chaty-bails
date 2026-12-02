@@ -1,27 +1,28 @@
 # chaty-bails
 
-Baileys "falso" para **Chaty**. Misma API que `@whiskeysockets/baileys`, así que los bots estilo WhatsApp funcionan casi sin cambios, pero se conectan a Chaty.
+La Baileys "de mentira" para **Chaty**. Misma API que `@whiskeysockets/baileys`: **cualquier bot de WhatsApp hecho con Baileys funciona en Chaty sin cambiar su código**; solo cambia la dependencia. Corre en cualquier servidor con Node 18+: tu PC, Termux, Railway, Render, un VPS…
 
-## Instalar (como dependencia falsa)
-En el `package.json` del bot:
-```json
-"dependencies": { "@whiskeysockets/baileys": "github:LyonOFC/chaty-bails" }
+## Convertir un bot (cualquiera)
+Dentro de la carpeta del bot:
 ```
-Así el código del bot sigue haciendo `require('@whiskeysockets/baileys')` como un bot de WhatsApp, pero usa esta librería. También sirve `"chaty-bails": "github:LyonOFC/chaty-bails"` o, si algún día se publica en npm, `"npm:chaty-bails@^1.0.0"`. Para instalar desde GitHub solo hace falta tener `git`.
+curl -sL https://raw.githubusercontent.com/LyonOFC/chaty-bails/main/swap.js | node
+npm install
+```
+`swap.js` cambia la dependencia de Baileys en el `package.json` por `chaty-bails` (se instala por https desde GitHub, no necesita `git`) y borra los locks. A mano sería esta línea:
+```json
+"@whiskeysockets/baileys": "https://github.com/LyonOFC/chaty-bails/tarball/main"
+```
+Para volver al bot original de WhatsApp: `node swap.js --undo` (copia `swap.js` a la carpeta del bot) y `npm install`.
 
-## Qué soporta
-`makeWASocket`, `useMultiFileAuthState`, `DisconnectReason`, `fetchLatestBaileysVersion`, `Browsers`, `ev.on / ev.process`,
-eventos `connection.update`, `creds.update`, `messages.upsert`, `messages.update`,
-`sendMessage` (text, image, sticker, quoted, edit, delete), `readMessages`, `sendPresenceUpdate('composing')`,
-`groupMetadata`, `requestPairingCode`, `updateProfileName/Status`, `logout`, `downloadMediaMessage`, utilidades de JID.
+## Vincular (código de 8 caracteres, sin URLs)
+El bot pide el código como en cualquier bot de WhatsApp (`requestPairingCode(numero)`) y muestra **CHAT-BOTS**. En Chaty llega un aviso de la cuenta oficial «Chaty»: abre **Dispositivos vinculados** (o escribe el código en ese chat) y el bot queda conectado. El bot no configura ninguna dirección: la librería ya sabe a dónde conectarse.
 
-## Vinculación
-`await sock.requestPairingCode('50499999999')` devuelve `CHATBOTS` (8 caracteres; se muestra `CHAT-BOTS`).
-También acepta código propio: `requestPairingCode(num, 'MICODIGO')`. El usuario lo escribe en el chat oficial de Chaty para aprobar.
+## Qué funciona en Chaty
+| Funciona | Se convierte en texto | Se ignora sin romper el bot |
+|---|---|---|
+| texto, fotos, stickers, citar (responder), editar, borrar, leer grupos y miembros, escribir por número | video, audio, documentos, ubicación, contactos, encuestas, botones | reacciones, administrar grupos, foto de perfil, estados |
 
-## Diferencias con WhatsApp real
-**Fotos:** se pueden enviar (`{ image: buffer, caption }`), recibir (`imageMessage`) y descargar (`downloadMediaMessage`). Solo JPG, PNG y WebP, de hasta ~135 KB (límite de Chaty); si pesa más lanza un error claro.
-Chaty solo tiene texto, foto y sticker: video, audio y documentos lanzan un error claro; reacciones se ignoran; las fotos no llevan pie (se envía la foto y luego el texto); no hay QR.
+Además trae `makeInMemoryStore`, `PHONENUMBER_MCC`, `useMultiFileAuthState`, `makeCacheableSignalKeyStore`, `Browsers`, `proto`, `generateWAMessageFromContent`, `relayMessage`, utilidades de JID, y funciona con `require` y con `import`. Cualquier función que el bot pida y no exista aquí no hace nada en vez de romperlo.
 
-## Servidor
-Por defecto usa `https://chaty-baileys.vercel.app`. Cámbialo con `makeWASocket({ server })` o `CHATY_BAILS_SERVER`. Protocolo en `../PROTOCOL.md`.
+## Cómo se conecta
+`bot → API Baileys (chaty-baileys.vercel.app) → Chaty`. Para usar otra API: `CHATY_BAILS_SERVER=https://tu-api` o `makeWASocket({ server })`.
