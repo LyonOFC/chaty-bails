@@ -28,4 +28,4 @@ Además trae `makeInMemoryStore`, `PHONENUMBER_MCC`, `useMultiFileAuthState`, `m
 Inícialo con `CHATY_DEBUG=1 npm start`: muestra cada mensaje que llega (`← mensaje de…`), cada respuesta que sale (`→ enviado`) y los errores de la conexión con la API.
 
 ## Cómo se conecta
-`bot → API Baileys (chaty-baileys.vercel.app) → Chaty`. Para usar otra API: `CHATY_BAILS_SERVER=https://tu-api` o `makeWASocket({ server })`.
+`bot → API Baileys (chaty-baileys.vercel.app) → Chaty`. La conexión con la API es en vivo (llegan al instante, con latido cada 3 s): si se corta en silencio, el bot lo detecta y reconecta solo. Para usar otra API: `CHATY_BAILS_SERVER=https://tu-api` o `makeWASocket({ server })`.
