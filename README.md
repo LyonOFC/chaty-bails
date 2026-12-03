@@ -24,5 +24,8 @@ El bot pide el código como en cualquier bot de WhatsApp (`requestPairingCode(nu
 
 Además trae `makeInMemoryStore`, `PHONENUMBER_MCC`, `useMultiFileAuthState`, `makeCacheableSignalKeyStore`, `Browsers`, `proto`, `generateWAMessageFromContent`, `relayMessage`, utilidades de JID, y funciona con `require` y con `import`. Cualquier función que el bot pida y no exista aquí no hace nada en vez de romperlo.
 
+## Si el bot no responde
+Inícialo con `CHATY_DEBUG=1 npm start`: muestra cada mensaje que llega (`← mensaje de…`), cada respuesta que sale (`→ enviado`) y los errores de la conexión con la API.
+
 ## Cómo se conecta
 `bot → API Baileys (chaty-baileys.vercel.app) → Chaty`. Para usar otra API: `CHATY_BAILS_SERVER=https://tu-api` o `makeWASocket({ server })`.
